@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Mobile-first tap target minimum */
+@layer base {
+  input[type="checkbox"] {
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+  }
+
+  button, a {
+    min-height: 2.75rem;
+  }
+}
