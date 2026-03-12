@@ -56,9 +56,9 @@ export async function compressImage(file: File, maxSizeMB = 5): Promise<File> {
 // ─── Upload ───────────────────────────────────────────────────
 
 /**
- * Compresses (if needed), uploads to Supabase Storage, and writes
- * a row into the assets table.
- * Stores the storage path (not a public URL) in file_url.
+ * Compresses (if needed), uploads to Supabase Storage via XHR (bypasses the
+ * Supabase JS storage client which acquires the auth lock and can deadlock),
+ * then writes a row into the assets table.
  * Returns the created Asset.
  */
 export async function uploadPhoto(
@@ -67,6 +67,7 @@ export async function uploadPhoto(
   phase: Phase,
   userId: string,
   onProgress?: (pct: number) => void,
+  accessToken?: string,
 ): Promise<Asset> {
   // Compress first
   onProgress?.(5)
@@ -75,17 +76,43 @@ export async function uploadPhoto(
 
   const assetId = crypto.randomUUID()
   const storagePath = `${trialId}/${phase}/${assetId}.jpg`
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
-  const { error: uploadError } = await supabase.storage
-    .from('trial-assets')
-    .upload(storagePath, compressed, { contentType: 'image/jpeg', upsert: false })
+  // Upload via XHR to get real progress and avoid Supabase JS client auth lock
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${supabaseUrl}/storage/v1/object/trial-assets/${storagePath}`)
+    xhr.setRequestHeader('apikey', supabaseAnonKey)
+    if (accessToken) xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`)
+    xhr.setRequestHeader('Content-Type', 'image/jpeg')
+    xhr.timeout = 30_000
 
-  if (uploadError) throw uploadError
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        // Map upload progress to the 20–80% range
+        onProgress?.(20 + Math.round((e.loaded / e.total) * 60))
+      }
+    }
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve()
+      } else {
+        reject(new Error(`Storage upload failed (${xhr.status}): ${xhr.responseText}`))
+      }
+    }
+    xhr.onerror = () => reject(new Error('Network error during upload'))
+    xhr.ontimeout = () => reject(new Error('Upload timed out after 30s'))
+
+    xhr.send(compressed)
+  })
+
   onProgress?.(80)
 
   const captureDate = new Date().toISOString().split('T')[0]
 
-  const { data, error: dbError } = await supabase
+  const { error: dbError } = await supabase
     .from('assets')
     .insert({
       asset_id: assetId,
@@ -94,15 +121,25 @@ export async function uploadPhoto(
       asset_type: 'photo',
       capture_date: captureDate,
       uploaded_by: userId,
-      file_url: storagePath,   // store path; sign on display
+      file_url: storagePath,
     })
-    .select()
-    .single()
 
   if (dbError) throw dbError
   onProgress?.(100)
 
-  return data as Asset
+  // Construct from known data — avoids a second SELECT which triggers
+  // the assets_select RLS subquery and hangs.
+  return {
+    asset_id: assetId,
+    trial_id: trialId,
+    phase,
+    asset_type: 'photo',
+    capture_date: captureDate,
+    uploaded_by: userId,
+    file_url: storagePath,
+    caption: null,
+    created_at: new Date().toISOString(),
+  } satisfies Asset
 }
 
 // ─── Signed URL ───────────────────────────────────────────────

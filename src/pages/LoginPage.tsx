@@ -47,7 +47,7 @@ export function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Brand header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-brand-green-dark">Enzara TruField</h1>
+          <h1 className="text-3xl font-bold text-brand-green-dark">Enzara</h1>
           <p className="text-gray-500 text-sm mt-1">Trial Tracking Portal</p>
         </div>
 

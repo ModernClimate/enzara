@@ -12,11 +12,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
     navigate('/login')
   }
 
-  const navLinks = [
-    { to: '/dashboard', label: 'My Trials' },
-    { to: '/leaderboard', label: 'Leaderboard' },
-    ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
-  ]
+  const navLinks = user?.role === 'admin'
+    ? [{ to: '/admin', label: 'Admin' }]
+    : [
+        { to: '/dashboard', label: 'My Trials' },
+        { to: '/leaderboard', label: 'Leaderboard' },
+      ]
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -24,7 +25,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <header className="bg-brand-green-dark text-white shadow-md">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link to="/dashboard" className="font-bold text-lg tracking-tight">
-            Enzara TruField
+            Enzara
           </Link>
 
           <nav className="flex items-center gap-1">
@@ -32,7 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link
                 key={link.to}
                 to={link.to}
-                className={`px-3 py-2 rounded text-sm font-medium transition-colors ${
+                className={`px-3 py-3 rounded text-sm font-medium transition-colors ${
                   location.pathname.startsWith(link.to)
                     ? 'bg-white/20'
                     : 'hover:bg-white/10'

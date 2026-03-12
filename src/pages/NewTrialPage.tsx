@@ -87,6 +87,7 @@ export function NewTrialPage() {
           contact_phone: null,
           contact_email: null,
           retailer_id: retailerId,
+          created_by: user?.user_id ?? null,
         })
         finalGrowerId = newGrower.grower_id
       }

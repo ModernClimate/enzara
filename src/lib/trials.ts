@@ -59,8 +59,24 @@ export async function getTrial(trialId: string): Promise<Trial> {
   return data as Trial
 }
 
-/** Fetch trials with joined retailer and grower names for display. */
-export async function getTrialsWithDetails() {
+/** Update editable fields on a trial. */
+export async function updateTrial(
+  trialId: string,
+  input: Partial<Pick<Trial, 'field_name' | 'field_location' | 'lat_long' | 'trial_type' | 'application_date' | 'planting_date'>>,
+): Promise<Trial> {
+  const { data, error } = await supabase
+    .from('trials')
+    .update(input)
+    .eq('trial_id', trialId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data as Trial
+}
+
+/** Fetch a single trial with joined retailer, grower, and phase data. */
+export async function getTrialWithDetails(trialId: string) {
   const { data, error } = await supabase
     .from('trials')
     .select(`
@@ -70,6 +86,40 @@ export async function getTrialsWithDetails() {
       phase1_submissions (qualified_flag, submitted_at),
       phase2_submissions (qualified_flag, submitted_at),
       phase3_workshops (qualified_flag)
+    `)
+    .eq('trial_id', trialId)
+    .single()
+
+  if (error) throw error
+  return data
+}
+
+/** Fetch trials with joined retailer, grower, RSM name, and full phase data for admin. */
+export async function getTrialsWithDetails() {
+  const { data, error } = await supabase
+    .from('trials')
+    .select(`
+      *,
+      retailers (retailer_name, location_name),
+      growers (grower_name, farm_name),
+      users!trials_assigned_rsm_id_fkey (name),
+      phase1_submissions (
+        qualified_flag, submitted_at,
+        retailer_awareness_confirmed, retail_location_confirmed,
+        crop_specialist_confirmed, field_location_confirmed,
+        application_rate_confirmed, grower_count
+      ),
+      phase2_submissions (
+        qualified_flag, submitted_at,
+        visit1_date, visit2_date,
+        photo_submission_complete, emergence_check_complete,
+        stand_count_delta, retailer_observation
+      ),
+      phase3_workshops (
+        qualified_flag, workshop_date,
+        rsm_present, fsa_present, retail_specialist_present,
+        grower_present, results_review_complete
+      )
     `)
     .order('created_at', { ascending: false })
 

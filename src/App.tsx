@@ -1,6 +1,14 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { RouteGuard } from './components/RouteGuard'
+import { useAuth } from './context/AuthContext'
+
+function RoleRedirect() {
+  const { user, loading } = useAuth()
+  if (loading) return null
+  if (!user) return <Navigate to="/login" replace />
+  return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />
+}
 import { Layout } from './components/Layout'
 import { LoginPage } from './pages/LoginPage'
 import { RSMDashboard } from './pages/RSMDashboard'
@@ -10,6 +18,7 @@ import { LeaderboardPage } from './pages/LeaderboardPage'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { Phase2FormPage } from './pages/Phase2FormPage'
 import { Phase3FormPage } from './pages/Phase3FormPage'
+import { TrialDetailPage } from './pages/TrialDetailPage'
 
 export default function App() {
   return (
@@ -19,11 +28,11 @@ export default function App() {
           {/* Public */}
           <Route path="/login" element={<LoginPage />} />
 
-          {/* Protected — any logged-in user */}
+          {/* RSM only */}
           <Route
             path="/dashboard"
             element={
-              <RouteGuard>
+              <RouteGuard requiredRole="rsm">
                 <Layout>
                   <RSMDashboard />
                 </Layout>
@@ -33,7 +42,7 @@ export default function App() {
           <Route
             path="/trials/new"
             element={
-              <RouteGuard>
+              <RouteGuard requiredRole="rsm">
                 <Layout>
                   <NewTrialPage />
                 </Layout>
@@ -41,9 +50,19 @@ export default function App() {
             }
           />
           <Route
+            path="/trials/:trialId"
+            element={
+              <RouteGuard requiredRole="rsm">
+                <Layout>
+                  <TrialDetailPage />
+                </Layout>
+              </RouteGuard>
+            }
+          />
+          <Route
             path="/trials/:trialId/phase1"
             element={
-              <RouteGuard>
+              <RouteGuard requiredRole="rsm">
                 <Layout>
                   <Phase1FormPage />
                 </Layout>
@@ -53,7 +72,7 @@ export default function App() {
           <Route
             path="/trials/:trialId/phase2"
             element={
-              <RouteGuard>
+              <RouteGuard requiredRole="rsm">
                 <Layout>
                   <Phase2FormPage />
                 </Layout>
@@ -63,7 +82,7 @@ export default function App() {
           <Route
             path="/trials/:trialId/phase3"
             element={
-              <RouteGuard>
+              <RouteGuard requiredRole="rsm">
                 <Layout>
                   <Phase3FormPage />
                 </Layout>
@@ -73,7 +92,7 @@ export default function App() {
           <Route
             path="/leaderboard"
             element={
-              <RouteGuard>
+              <RouteGuard requiredRole="rsm">
                 <Layout>
                   <LeaderboardPage />
                 </Layout>
@@ -94,8 +113,8 @@ export default function App() {
           />
 
           {/* Fallback */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<RoleRedirect />} />
+          <Route path="*" element={<RoleRedirect />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

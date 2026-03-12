@@ -24,7 +24,7 @@ interface PhotoUploaderProps {
 }
 
 export function PhotoUploader({ trialId, phase, disabled, onCountChange, onUploadingChange }: PhotoUploaderProps) {
-  const { user } = useAuth()
+  const { user, accessToken } = useAuth()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [uploaded, setUploaded] = useState<Asset[]>([])
@@ -87,6 +87,7 @@ export function PhotoUploader({ trialId, phase, disabled, onCountChange, onUploa
             prev.map((u) => (u.id === item.id ? { ...u, progress: pct } : u))
           )
         },
+        accessToken ?? undefined,
       )
 
       // Mark done and move to the uploaded list
