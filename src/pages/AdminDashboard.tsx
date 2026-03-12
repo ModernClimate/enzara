@@ -24,7 +24,12 @@ export function AdminDashboard() {
       const { data: { session } } = await supabase.auth.getSession()
       const res = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/export-report`,
-        { headers: { Authorization: `Bearer ${session?.access_token}` } },
+        {
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+        },
       )
       if (!res.ok) throw new Error(await res.text())
       const blob = await res.blob()
