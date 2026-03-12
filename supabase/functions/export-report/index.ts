@@ -3,7 +3,16 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
   try {
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -135,6 +144,7 @@ Deno.serve(async (req) => {
 
     return new Response(csv, {
       headers: {
+        ...corsHeaders,
         'Content-Type': 'text/csv',
         'Content-Disposition': 'attachment; filename="enzara-report.csv"',
       },
@@ -143,7 +153,7 @@ Deno.serve(async (req) => {
     console.error('export-report error:', err)
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
 })
