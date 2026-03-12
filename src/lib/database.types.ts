@@ -24,6 +24,7 @@ export interface Retailer {
   crop_specialist: string | null
   assigned_rsm_id: string | null
   assigned_fsa_id: string | null
+  is_active: boolean
   created_at: string
 }
 
@@ -34,6 +35,7 @@ export interface Grower {
   contact_phone: string | null
   contact_email: string | null
   retailer_id: string | null
+  created_by: string | null
   created_at: string
 }
 

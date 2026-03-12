@@ -4,13 +4,15 @@ import type { AppUser } from '../lib/database.types'
 
 interface AuthContextValue {
   user: AppUser | null
+  accessToken: string | null
   loading: boolean
 }
 
-const AuthContext = createContext<AuthContextValue>({ user: null, loading: true })
+const AuthContext = createContext<AuthContextValue>({ user: null, accessToken: null, loading: true })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null)
+  const [accessToken, setAccessToken] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -23,9 +25,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // onAuthStateChange always fires INITIAL_SESSION from localStorage on subscribe —
     // no network request needed. Do NOT call getCurrentUser() / getSession() here
     // in parallel; that would contend on the Supabase auth lock and deadlock.
-    const unsubscribe = onAuthStateChange((u) => {
+    const unsubscribe = onAuthStateChange((u, token) => {
       clearTimeout(hardTimeout)
       setUser(u)
+      setAccessToken(token)
       setLoading(false)
     })
 
@@ -36,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, accessToken, loading }}>
       {children}
     </AuthContext.Provider>
   )

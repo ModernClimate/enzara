@@ -94,9 +94,10 @@ export function RSMDashboard() {
             const grower = (trial as any).growers
 
             return (
-              <div
+              <Link
                 key={trial.trial_id}
-                className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-sm transition-shadow"
+                to={`/trials/${trial.trial_id}`}
+                className="block bg-white rounded-xl border border-gray-200 p-4 hover:shadow-sm transition-shadow"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -137,33 +138,7 @@ export function RSMDashboard() {
                     </span>
                   ))}
                 </div>
-
-                {/* Action links */}
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <Link
-                    to={`/trials/${trial.trial_id}/phase1`}
-                    className="text-sm text-brand-green hover:underline font-medium"
-                  >
-                    {status.phase1 === 'not_started' ? 'Start Phase 1' : 'Phase 1'}
-                  </Link>
-                  {status.phase1 === 'qualified' && (
-                    <Link
-                      to={`/trials/${trial.trial_id}/phase2`}
-                      className="text-sm text-brand-green hover:underline font-medium"
-                    >
-                      {status.phase2 === 'not_started' ? 'Start Phase 2' : 'Phase 2'}
-                    </Link>
-                  )}
-                  {status.phase2 === 'qualified' && (
-                    <Link
-                      to={`/trials/${trial.trial_id}/phase3`}
-                      className="text-sm text-brand-green hover:underline font-medium"
-                    >
-                      {status.phase3 === 'not_started' ? 'Start Phase 3' : 'Phase 3'}
-                    </Link>
-                  )}
-                </div>
-              </div>
+              </Link>
             )
           })}
         </div>
