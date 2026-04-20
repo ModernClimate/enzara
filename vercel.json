@@ -1,3 +1,7 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "routes": [
+    { "src": "/", "dest": "/unwound-smashing-glaucoma-copier/mosaic-enzara" },
+    { "src": "/unwound-smashing-glaucoma-copier/mosaic-enzara", "dest": "/landing.html" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
 }
